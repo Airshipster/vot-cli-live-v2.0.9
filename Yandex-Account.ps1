@@ -79,8 +79,7 @@ function Connect-VotYandex {
     $helper = Join-Path $PSScriptRoot 'app\src\yandexLogin.js'
     if (-not (Test-Path -LiteralPath $helper)) { $helper = Join-Path $PSScriptRoot 'src\yandexLogin.js' }
     Write-Host 'Откроется обычная вкладка вашего Chrome с текущей сессией Яндекса.' -ForegroundColor Cyan
-    Write-Host 'В Яндексе приложение называется «Text To Morse» — этот вход использует исходное расширение VOT. Запрашиваются имя и аватар.'
-    Write-Host 'У сервиса есть собственный интерфейс азбуки Морзе. Он не участвует в переводе видео.'
+    Write-Host 'Имя и разрешения OAuth-приложения зависят от указанного локально Client ID. Проверьте их на странице Яндекса.'
     Write-Host 'Дополнительные расширения не нужны. Результат входа передаётся программе через локальную страницу.' -ForegroundColor Yellow
     Write-Host 'Если вы уже вошли в Яндекс, повторный пароль обычно не потребуется. Нажмите «Продолжить вход Яндекса».'
     Write-Host 'После входа доступ будет сохранён в зашифрованном виде для текущего пользователя Windows.'

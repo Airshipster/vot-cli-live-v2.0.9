@@ -5,9 +5,14 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
-// Public OAuth application used by upstream VOT. This is an application ID,
-// not a user's token; account consent is still required on Yandex's page.
-export const YANDEX_CLIENT_ID = '331eef9fe3fd4382a051897d5275170e';
+// An OAuth client ID is configured locally; no account token is bundled.
+export function getYandexClientId() {
+  const configPath = path.join(process.env.USERPROFILE || '', '.vot-cli-live', 'yandex-client-id.txt');
+  let clientId = (process.env.VOT_YANDEX_CLIENT_ID || '').trim();
+  if (!clientId && process.env.USERPROFILE && fs.existsSync(configPath)) clientId = fs.readFileSync(configPath, 'utf8').trim();
+  if (!/^[a-f0-9]{32}$/i.test(clientId)) throw new Error('OAuth Client ID не настроен. Укажите VOT_YANDEX_CLIENT_ID или файл .vot-cli-live/yandex-client-id.txt.');
+  return clientId;
+}
 export const CALLBACK = 'https://rust-server-531j.onrender.com/auth/callback';
 
 export function parseAuthCallback(rawUrl, expectedState) {
@@ -36,6 +41,7 @@ export function findLoginBrowser() {
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
 export async function createLoginBridge() {
+  const clientId = getYandexClientId();
   const nonce = randomBytes(32).toString('hex');
   let credentials, expectedHost, state, authUrl, finish, fail;
   const result = new Promise((resolve, reject) => { finish = resolve; fail = reject; });
@@ -92,7 +98,7 @@ export async function createLoginBridge() {
   const port = server.address().port;
   expectedHost = '127.0.0.1:' + port;
   state = `vot-cli.${port}.${nonce}`;
-  authUrl = 'https://oauth.yandex.ru/authorize?' + new URLSearchParams({response_type:'token', client_id:YANDEX_CLIENT_ID, state});
+  authUrl = 'https://oauth.yandex.ru/authorize?' + new URLSearchParams({response_type:'token', client_id:clientId, state});
   return {
     url:'http://' + expectedHost + basePath, state, authUrl, result,
     cancel: () => fail(new Error('Вход отменён.')),
